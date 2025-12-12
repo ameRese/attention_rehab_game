@@ -19,7 +19,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({ card, onClick }) => {
   const isRed = card.color === 'red';
 
   return (
-    <motion.div
+     <motion.div
       initial={{ scale: 1, opacity: 0, y: "-150vh", x: "-50%" }}
       animate={{ scale: 1, opacity: 1, y: "-50%", x: "-50%", rotate: card.rotation }}
       exit={{ scale: 0.8, opacity: 0 }}
@@ -28,15 +28,12 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({ card, onClick }) => {
       style={{
         left: `${card.x}%`,
         top: `${card.y}%`,
-        zIndex: 10,
+        zIndex: 10
       }}
-      onPointerDown={(e) => {
-        e.preventDefault(); // Prevent default touch actions
-        onClick(card.id);
-      }}
+      onPointerDown={() => onClick(card.id)}
     >
       <div className={cn(
-        "w-32 h-48 md:w-48 md:h-72 bg-card rounded-xl shadow-lg border-2 flex flex-col justify-between p-3 md:p-6 transition-transform active:scale-95", // Increased size
+        "relative w-32 h-48 md:w-56 md:h-80 bg-white rounded-xl shadow-xl border-2 flex flex-col justify-between p-3 md:p-6 transition-transform active:scale-95",
         "hover:shadow-xl",
         isRed ? "text-[oklch(0.65_0.18_30)] border-[oklch(0.65_0.18_30)]" : "text-[oklch(0.25_0.02_260)] border-[oklch(0.25_0.02_260)]"
       )}>
