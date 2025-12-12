@@ -18,7 +18,7 @@ export default function Home() {
     handleCardClick,
   } = useGameLogic();
 
-  const APP_VERSION = "1.1.0";
+  const APP_VERSION = "1.1.1";
 
   return (
     <div className="relative w-full h-screen overflow-hidden bg-[#e6dccf] select-none touch-none">

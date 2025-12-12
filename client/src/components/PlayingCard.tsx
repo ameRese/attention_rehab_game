@@ -20,15 +20,14 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({ card, onClick }) => {
 
   return (
     <motion.div
-      initial={{ scale: 0.5, opacity: 0, y: -100 }}
-      animate={{ scale: 1, opacity: 1, y: 0, rotate: card.rotation }}
+      initial={{ scale: 0.5, opacity: 0, y: -100, x: "-50%" }}
+      animate={{ scale: 1, opacity: 1, y: "-50%", x: "-50%", rotate: card.rotation }}
       exit={{ scale: 0.8, opacity: 0 }}
       transition={{ type: 'spring', stiffness: 300, damping: 20 }}
       className="absolute cursor-pointer touch-none select-none"
       style={{
         left: `${card.x}%`,
         top: `${card.y}%`,
-        transform: 'translate(-50%, -50%)', // Center the card on the coordinates
         zIndex: 10,
       }}
       onPointerDown={(e) => {
