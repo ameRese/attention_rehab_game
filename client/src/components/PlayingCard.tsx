@@ -23,7 +23,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({ card, onClick }) => {
       initial={{ scale: 1, opacity: 0, y: "-150vh", x: "-50%" }}
       animate={{ scale: 1, opacity: 1, y: "-50%", x: "-50%", rotate: card.rotation }}
       exit={{ scale: 0.8, opacity: 0 }}
-      transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+      transition={{ type: 'tween', ease: 'easeOut', duration: 0.4 }}
       className="absolute cursor-pointer touch-none select-none"
       style={{
         left: `${card.x}%`,
