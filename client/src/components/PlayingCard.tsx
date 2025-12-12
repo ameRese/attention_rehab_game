@@ -20,7 +20,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({ card, onClick }) => {
 
   return (
     <motion.div
-      initial={{ scale: 0.5, opacity: 0, y: -100, x: "-50%" }}
+      initial={{ scale: 0.5, opacity: 0, y: -200, x: "-50%" }}
       animate={{ scale: 1, opacity: 1, y: "-50%", x: "-50%", rotate: card.rotation }}
       exit={{ scale: 0.8, opacity: 0 }}
       transition={{ type: 'spring', stiffness: 300, damping: 20 }}
