@@ -37,14 +37,14 @@ export const GameMenu: React.FC<GameMenuProps> = ({
           <div className="flex items-center justify-center space-x-2 bg-secondary/50 p-4 rounded-lg border border-border">
             <Trophy className="w-6 h-6 text-yellow-500" />
             <div className="text-center">
-              <p className="text-sm text-muted-foreground font-bold">今日の最高得点 ({settings.level})</p>
+              <p className="text-sm text-muted-foreground font-bold">今日の最高得点 ({settings.level === 'easy' ? 'かんたん' : settings.level === 'normal' ? 'ふつう' : 'むずかしい'})</p>
               <p className="text-3xl font-black text-primary">{highScore}</p>
             </div>
           </div>
 
           {/* Level Selection */}
           <div className="space-y-3">
-            <Label className="text-lg font-bold">難易度 (Level)</Label>
+            <Label className="text-lg font-bold">難易度</Label>
             <RadioGroup
               value={settings.level}
               onValueChange={(val: 'easy' | 'normal' | 'hard') => 

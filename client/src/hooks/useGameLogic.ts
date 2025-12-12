@@ -70,47 +70,70 @@ export const useGameLogic = () => {
   const playSound = useCallback((type: 'correct' | 'wrong' | 'deal') => {
     if (settings.volume === 0) return;
 
-    const audio = new Audio(`/sounds/${type}.wav`);
+    const soundMap = {
+      correct: '/sounds/correct_jp.wav',
+      wrong: '/sounds/wrong_jp.wav',
+      deal: '/sounds/deal_jp.wav',
+    };
+
+    const audio = new Audio(soundMap[type]);
     audio.volume = settings.volume;
     audio.play().catch(e => console.error("Audio play failed", e));
   }, [settings.volume]);
 
   const spawnCard = useCallback(() => {
-    const suit = SUITS[Math.floor(Math.random() * SUITS.length)];
-    const color: CardColor = (suit === 'hearts' || suit === 'diamonds') ? 'red' : 'black';
-    const number = Math.floor(Math.random() * 13) + 1;
-    
-    const newCard: Card = {
-      id: Math.random().toString(36).substr(2, 9),
-      suit,
-      number,
-      color,
-      isVisible: true,
-      x: Math.random() * 60 + 20, // 20-80%
-      y: Math.random() * 40 + 20, // 20-60%
-      rotation: Math.random() * 40 - 20, // -20 to 20 deg
+    const createCard = (position: 'center' | 'left' | 'right'): Card => {
+      const suit = SUITS[Math.floor(Math.random() * SUITS.length)];
+      const color: CardColor = (suit === 'hearts' || suit === 'diamonds') ? 'red' : 'black';
+      const number = Math.floor(Math.random() * 13) + 1;
+      
+      let x = 50;
+      if (position === 'left') x = 25;
+      if (position === 'right') x = 75;
+
+      return {
+        id: Math.random().toString(36).substr(2, 9),
+        suit,
+        number,
+        color,
+        isVisible: true,
+        x: x, 
+        y: 50, // Fixed vertical center
+        rotation: 0, // No rotation for better visibility
+      };
     };
 
-    setCards(prev => [...prev, newCard]);
+    const newCards: Card[] = [];
+
+    if (settings.level === 'hard') {
+      // Spawn 2 cards (Left and Right)
+      newCards.push(createCard('left'));
+      newCards.push(createCard('right'));
+    } else {
+      // Spawn 1 card (Center)
+      newCards.push(createCard('center'));
+    }
+
+    setCards(prev => [...prev, ...newCards]);
     playSound('deal');
 
     // Auto-remove card after some time (missed)
-    const displayDuration = settings.level === 'easy' ? 3000 : settings.level === 'normal' ? 2000 : 1500;
+    const displayDuration = settings.level === 'easy' ? 3000 : settings.level === 'normal' ? 2000 : 2500; // Slightly longer for hard mode due to 2 cards
     
     setTimeout(() => {
       setCards(currentCards => {
-        const targetCard = currentCards.find(c => c.id === newCard.id);
-        if (targetCard && targetCard.isVisible) {
-          // If it was a red card and we missed it, that's a miss. 
-          // If it was black, ignoring it is correct behavior (or neutral).
-          // Requirement says: "Red -> Tap to score", "Black -> Tap to lose points".
-          // So missing a Red card is a missed opportunity.
-          if (targetCard.color === 'red') {
+        // Remove the spawned cards if they still exist
+        const remainingCards = currentCards.filter(c => !newCards.some(nc => nc.id === c.id));
+        
+        // Check for missed red cards
+        newCards.forEach(nc => {
+          const wasPresent = currentCards.some(c => c.id === nc.id);
+          if (wasPresent && nc.color === 'red') {
              setStats(prev => ({ ...prev, missedCount: prev.missedCount + 1 }));
           }
-          return currentCards.filter(c => c.id !== newCard.id);
-        }
-        return currentCards;
+        });
+
+        return remainingCards;
       });
     }, displayDuration);
 

@@ -28,6 +28,7 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({ card, onClick }) => {
       style={{
         left: `${card.x}%`,
         top: `${card.y}%`,
+        transform: 'translate(-50%, -50%)', // Center the card on the coordinates
         zIndex: 10,
       }}
       onPointerDown={(e) => {
@@ -36,25 +37,25 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({ card, onClick }) => {
       }}
     >
       <div className={cn(
-        "w-24 h-36 md:w-32 md:h-48 bg-card rounded-xl shadow-lg border-2 flex flex-col justify-between p-2 md:p-4 transition-transform active:scale-95",
+        "w-32 h-48 md:w-48 md:h-72 bg-card rounded-xl shadow-lg border-2 flex flex-col justify-between p-3 md:p-6 transition-transform active:scale-95", // Increased size
         "hover:shadow-xl",
         isRed ? "text-[oklch(0.65_0.18_30)] border-[oklch(0.65_0.18_30)]" : "text-[oklch(0.25_0.02_260)] border-[oklch(0.25_0.02_260)]"
       )}>
         {/* Top Left */}
         <div className="flex flex-col items-center leading-none">
-          <span className="text-2xl md:text-3xl font-bold font-serif">{card.number === 1 ? 'A' : card.number === 11 ? 'J' : card.number === 12 ? 'Q' : card.number === 13 ? 'K' : card.number}</span>
-          <span className="text-xl md:text-2xl">{suitSymbols[card.suit]}</span>
+          <span className="text-3xl md:text-5xl font-bold font-serif">{card.number === 1 ? 'A' : card.number === 11 ? 'J' : card.number === 12 ? 'Q' : card.number === 13 ? 'K' : card.number}</span>
+          <span className="text-2xl md:text-4xl">{suitSymbols[card.suit]}</span>
         </div>
 
         {/* Center */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-           <span className="text-5xl md:text-7xl opacity-20">{suitSymbols[card.suit]}</span>
+           <span className="text-6xl md:text-8xl opacity-20">{suitSymbols[card.suit]}</span>
         </div>
 
         {/* Bottom Right (Rotated) */}
         <div className="flex flex-col items-center leading-none rotate-180">
-          <span className="text-2xl md:text-3xl font-bold font-serif">{card.number === 1 ? 'A' : card.number === 11 ? 'J' : card.number === 12 ? 'Q' : card.number === 13 ? 'K' : card.number}</span>
-          <span className="text-xl md:text-2xl">{suitSymbols[card.suit]}</span>
+          <span className="text-3xl md:text-5xl font-bold font-serif">{card.number === 1 ? 'A' : card.number === 11 ? 'J' : card.number === 12 ? 'Q' : card.number === 13 ? 'K' : card.number}</span>
+          <span className="text-2xl md:text-4xl">{suitSymbols[card.suit]}</span>
         </div>
       </div>
     </motion.div>
