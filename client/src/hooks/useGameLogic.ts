@@ -17,7 +17,7 @@ export interface Card {
 export type GameState = 'menu' | 'playing' | 'finished';
 
 export interface GameSettings {
-  level: 'easy' | 'normal' | 'hard';
+  level: 'easy' | 'normal' | 'hard' | 'expert';
   duration: number; // seconds
   volume: number; // 0-1
 }
@@ -36,7 +36,9 @@ export const useGameLogic = () => {
   const [gameState, setGameState] = useState<GameState>('menu');
   const [settings, setSettings] = useState<GameSettings>(() => {
     const saved = localStorage.getItem('rehab-game-settings');
-    return saved ? JSON.parse(saved) : { level: 'normal', duration: 60, volume: 0.5 };
+    // Handle legacy settings that might not have 'expert' type
+    const parsed = saved ? JSON.parse(saved) : { level: 'normal', duration: 60, volume: 0.5 };
+    return parsed;
   });
   
   const [cards, setCards] = useState<Card[]>([]);
@@ -105,39 +107,72 @@ export const useGameLogic = () => {
       };
     };
 
-    const newCards: Card[] = [];
+    // Expert mode logic: Spawn cards independently with random timing
+    if (settings.level === 'expert') {
+      // Randomly choose left or right or both (rarely)
+      const positions: ('left' | 'right')[] = [];
+      const rand = Math.random();
+      
+      if (rand < 0.45) positions.push('left');
+      else if (rand < 0.90) positions.push('right');
+      else {
+        positions.push('left');
+        positions.push('right');
+      }
 
-    if (settings.level === 'hard') {
-      // Spawn 2 cards (Left and Right)
-      newCards.push(createCard('left'));
-      newCards.push(createCard('right'));
-    } else {
-      // Spawn 1 card (Center)
-      newCards.push(createCard('center'));
-    }
+      const newCards = positions.map(pos => createCard(pos));
+      
+      setCards(prev => [...prev, ...newCards]);
+      playSound('deal');
 
-    setCards(prev => [...prev, ...newCards]);
-    playSound('deal');
+      // Expert mode: Faster disappearance
+      const displayDuration = 1500; 
 
-    // Auto-remove card after some time (missed)
-    const displayDuration = settings.level === 'easy' ? 3000 : settings.level === 'normal' ? 2000 : 2500; // Slightly longer for hard mode due to 2 cards
-    
-    setTimeout(() => {
-      setCards(currentCards => {
-        // Remove the spawned cards if they still exist
-        const remainingCards = currentCards.filter(c => !newCards.some(nc => nc.id === c.id));
-        
-        // Check for missed red cards
-        newCards.forEach(nc => {
-          const wasPresent = currentCards.some(c => c.id === nc.id);
-          if (wasPresent && nc.color === 'red') {
-             setStats(prev => ({ ...prev, missedCount: prev.missedCount + 1 }));
-          }
+      setTimeout(() => {
+        setCards(currentCards => {
+          const remainingCards = currentCards.filter(c => !newCards.some(nc => nc.id === c.id));
+          newCards.forEach(nc => {
+            const wasPresent = currentCards.some(c => c.id === nc.id);
+            if (wasPresent && nc.color === 'red') {
+               setStats(prev => ({ ...prev, missedCount: prev.missedCount + 1 }));
+            }
+          });
+          return remainingCards;
         });
+      }, displayDuration);
 
-        return remainingCards;
-      });
-    }, displayDuration);
+    } else {
+      // Standard logic for easy/normal/hard
+      const newCards: Card[] = [];
+
+      if (settings.level === 'hard') {
+        // Spawn 2 cards (Left and Right)
+        newCards.push(createCard('left'));
+        newCards.push(createCard('right'));
+      } else {
+        // Spawn 1 card (Center)
+        newCards.push(createCard('center'));
+      }
+
+      setCards(prev => [...prev, ...newCards]);
+      playSound('deal');
+
+      // Auto-remove card after some time (missed)
+      const displayDuration = settings.level === 'easy' ? 3000 : settings.level === 'normal' ? 2000 : 2500; 
+      
+      setTimeout(() => {
+        setCards(currentCards => {
+          const remainingCards = currentCards.filter(c => !newCards.some(nc => nc.id === c.id));
+          newCards.forEach(nc => {
+            const wasPresent = currentCards.some(c => c.id === nc.id);
+            if (wasPresent && nc.color === 'red') {
+               setStats(prev => ({ ...prev, missedCount: prev.missedCount + 1 }));
+            }
+          });
+          return remainingCards;
+        });
+      }, displayDuration);
+    }
 
   }, [settings.level, playSound]);
 
@@ -162,7 +197,12 @@ export const useGameLogic = () => {
     }, 100);
 
     // Spawn Timer
-    const spawnInterval = settings.level === 'easy' ? 2000 : settings.level === 'normal' ? 1500 : 1000;
+    let spawnInterval = 2000;
+    if (settings.level === 'easy') spawnInterval = 2000;
+    else if (settings.level === 'normal') spawnInterval = 1500;
+    else if (settings.level === 'hard') spawnInterval = 1000;
+    else if (settings.level === 'expert') spawnInterval = 800; // Faster spawn for expert
+
     if (spawnTimerRef.current) clearInterval(spawnTimerRef.current);
     spawnTimerRef.current = setInterval(spawnCard, spawnInterval);
 
