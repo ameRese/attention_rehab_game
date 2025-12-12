@@ -15,7 +15,7 @@ const suitSymbols: Record<CardSuit, string> = {
   spades: '♠',
 };
 
-export const PlayingCard: React.FC<PlayingCardProps> = ({ card, onClick }) => {
+export const PlayingCard: React.FC<PlayingCardProps> = React.memo(({ card, onClick }) => {
   const isRed = card.color === 'red';
 
   return (
@@ -56,4 +56,4 @@ export const PlayingCard: React.FC<PlayingCardProps> = ({ card, onClick }) => {
       </div>
     </motion.div>
   );
-};
+});
