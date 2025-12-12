@@ -71,9 +71,9 @@ export const useGameLogic = () => {
     if (settings.volume === 0) return;
 
     const soundMap = {
-      correct: '/sounds/correct_jp.wav',
+      correct: '/sounds/correct_jp_v2.wav',
       wrong: '/sounds/wrong_jp.wav',
-      deal: '/sounds/deal_jp.wav',
+      deal: '/sounds/deal_jp_v2.wav',
     };
 
     const audio = new Audio(soundMap[type]);
@@ -90,6 +90,8 @@ export const useGameLogic = () => {
       let x = 50;
       if (position === 'left') x = 25;
       if (position === 'right') x = 75;
+      // Note: The PlayingCard component handles centering via transform: translate(-50%, -50%)
+      // So x=50 means the center of the card is at 50% of the screen width.
 
       return {
         id: Math.random().toString(36).substr(2, 9),
