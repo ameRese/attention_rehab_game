@@ -42,6 +42,8 @@ export const useGameLogic = () => {
   });
   
   const [cards, setCards] = useState<Card[]>([]);
+  const cardTimeoutsRef = useRef<{ [key: string]: { timeout: NodeJS.Timeout, endTime: number } }>({});
+  const pausedAtRef = useRef<number>(0);
   const [stats, setStats] = useState<GameStats>({
     score: 0,
     highScore: 0,
@@ -111,83 +113,67 @@ export const useGameLogic = () => {
       };
     };
 
+    // Helper to schedule card removal
+    const scheduleCardRemoval = (card: Card, duration: number) => {
+      const endTime = Date.now() + duration;
+      const timeout = setTimeout(() => {
+        setCards(currentCards => {
+          const remainingCards = currentCards.filter(c => c.id !== card.id);
+          const wasPresent = currentCards.some(c => c.id === card.id);
+          if (wasPresent && card.color === 'red') {
+             setStats(prev => ({ ...prev, missedCount: prev.missedCount + 1 }));
+          }
+          // Remove from tracking ref
+          delete cardTimeoutsRef.current[card.id];
+          return remainingCards;
+        });
+      }, duration);
+      
+      cardTimeoutsRef.current[card.id] = { timeout, endTime };
+    };
+
     // Expert mode logic: Spawn cards independently with random timing
     if (settings.level === 'expert') {
-      // Always spawn both cards, but with a slight random delay between them
-      // to simulate "almost simultaneous but slightly off" timing
-      
       const cardLeft = createCard('left');
       const cardRight = createCard('right');
       
-      // Random delay for the second card (0-300ms)
       const delay = Math.random() * 300;
       const firstIsLeft = Math.random() > 0.5;
 
       const spawnFirst = () => {
         setCards(prev => [...prev, firstIsLeft ? cardLeft : cardRight]);
         playSound('deal');
+        scheduleCardRemoval(firstIsLeft ? cardLeft : cardRight, 1500);
       };
 
       const spawnSecond = () => {
         setCards(prev => [...prev, firstIsLeft ? cardRight : cardLeft]);
         playSound('deal');
+        scheduleCardRemoval(firstIsLeft ? cardRight : cardLeft, 1500);
       };
 
       spawnFirst();
       setTimeout(spawnSecond, delay);
-
-      // Expert mode: Faster disappearance
-      const displayDuration = 1500; 
-
-      // Cleanup logic needs to handle both cards
-      const cleanupCard = (card: Card) => {
-        setTimeout(() => {
-          setCards(currentCards => {
-            const remainingCards = currentCards.filter(c => c.id !== card.id);
-            const wasPresent = currentCards.some(c => c.id === card.id);
-            if (wasPresent && card.color === 'red') {
-               setStats(prev => ({ ...prev, missedCount: prev.missedCount + 1 }));
-            }
-            return remainingCards;
-          });
-        }, displayDuration);
-      };
-
-      cleanupCard(cardLeft);
-      // Second card cleanup is delayed by the same amount as its spawn
-      setTimeout(() => cleanupCard(cardRight), delay);
 
     } else {
       // Standard logic for easy/normal/hard
       const newCards: Card[] = [];
 
       if (settings.level === 'hard') {
-        // Spawn 2 cards (Left and Right)
         newCards.push(createCard('left'));
         newCards.push(createCard('right'));
       } else {
-        // Spawn 1 card (Center)
         newCards.push(createCard('center'));
       }
 
       setCards(prev => [...prev, ...newCards]);
       playSound('deal');
 
-      // Auto-remove card after some time (missed)
       const displayDuration = settings.level === 'easy' ? 3000 : settings.level === 'normal' ? 2000 : 2500; 
       
-      setTimeout(() => {
-        setCards(currentCards => {
-          const remainingCards = currentCards.filter(c => !newCards.some(nc => nc.id === c.id));
-          newCards.forEach(nc => {
-            const wasPresent = currentCards.some(c => c.id === nc.id);
-            if (wasPresent && nc.color === 'red') {
-               setStats(prev => ({ ...prev, missedCount: prev.missedCount + 1 }));
-            }
-          });
-          return remainingCards;
-        });
-      }, displayDuration);
+      newCards.forEach(card => {
+        scheduleCardRemoval(card, displayDuration);
+      });
     }
 
   }, [settings.level, playSound]);
@@ -259,6 +245,12 @@ export const useGameLogic = () => {
       const card = currentCards.find(c => c.id === cardId);
       if (!card) return currentCards;
 
+      // Clear timeout for this card as it's being removed
+      if (cardTimeoutsRef.current[cardId]) {
+        clearTimeout(cardTimeoutsRef.current[cardId].timeout);
+        delete cardTimeoutsRef.current[cardId];
+      }
+
       if (card.color === 'red') {
         // Correct
         setStats(prev => ({ ...prev, score: prev.score + 100, correctCount: prev.correctCount + 1 }));
@@ -278,6 +270,7 @@ export const useGameLogic = () => {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
       if (spawnTimerRef.current) clearTimeout(spawnTimerRef.current);
+      Object.values(cardTimeoutsRef.current).forEach(({ timeout }) => clearTimeout(timeout));
     };
   }, []);
 
@@ -293,13 +286,43 @@ export const useGameLogic = () => {
     handleCardClick,
     pauseGame: () => {
       setGameState('paused');
+      pausedAtRef.current = Date.now();
+      
       if (spawnTimerRef.current) clearTimeout(spawnTimerRef.current);
-      // Adjust start time to account for pause duration when resuming
-      // (This simple implementation might drift, but sufficient for now. 
-      //  Ideally we track 'pausedAt' and adjust 'startTimeRef' on resume)
+      
+      // Pause all card removal timers
+      Object.keys(cardTimeoutsRef.current).forEach(cardId => {
+        clearTimeout(cardTimeoutsRef.current[cardId].timeout);
+      });
     },
     resumeGame: () => {
       setGameState('playing');
+      const pauseDuration = Date.now() - pausedAtRef.current;
+      startTimeRef.current += pauseDuration; // Adjust game start time to account for pause
+
+      // Resume card removal timers with remaining time
+      Object.keys(cardTimeoutsRef.current).forEach(cardId => {
+        const { endTime } = cardTimeoutsRef.current[cardId];
+        const remainingTime = Math.max(0, endTime - pausedAtRef.current);
+        
+        // Update endTime for next pause
+        cardTimeoutsRef.current[cardId].endTime = Date.now() + remainingTime;
+        
+        cardTimeoutsRef.current[cardId].timeout = setTimeout(() => {
+          setCards(currentCards => {
+            const card = currentCards.find(c => c.id === cardId);
+            if (!card) return currentCards; // Already removed (clicked)
+
+            const remainingCards = currentCards.filter(c => c.id !== cardId);
+            if (card.color === 'red') {
+               setStats(prev => ({ ...prev, missedCount: prev.missedCount + 1 }));
+            }
+            delete cardTimeoutsRef.current[cardId];
+            return remainingCards;
+          });
+        }, remainingTime);
+      });
+
       // Re-schedule spawn
       const scheduleNextSpawn = () => {
         if (spawnTimerRef.current) clearTimeout(spawnTimerRef.current);
@@ -315,14 +338,13 @@ export const useGameLogic = () => {
         }, nextInterval);
       };
       scheduleNextSpawn();
-      
-      // Adjust start time logic would be needed for precise timing, 
-      // but for this iteration we'll accept slight timer drift or implement a pause offset later if needed.
-      // For now, let's just let the timer loop continue but not decrement 'timeLeft' while paused.
     },
     quitGame: () => {
       if (timerRef.current) clearInterval(timerRef.current);
       if (spawnTimerRef.current) clearTimeout(spawnTimerRef.current);
+      // Clear all card timeouts
+      Object.values(cardTimeoutsRef.current).forEach(({ timeout }) => clearTimeout(timeout));
+      cardTimeoutsRef.current = {};
       setGameState('menu');
     }
   };

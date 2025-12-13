@@ -53,27 +53,14 @@ export default function Home() {
         <>
           {/* Top Left: Back to Title */}
           <div className="absolute top-4 left-4 z-50">
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button variant="outline" size="icon" className="bg-card/90 backdrop-blur border-primary/20 shadow-lg hover:bg-destructive/10">
-                  <ArrowLeft className="h-6 w-6 text-primary" />
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>ゲームを終了しますか？</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    現在のスコアは保存されません。タイトル画面に戻りますか？
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>キャンセル</AlertDialogCancel>
-                  <AlertDialogAction onClick={quitGame} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-                    終了する
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            <Button 
+              variant="outline" 
+              size="icon" 
+              onClick={quitGame}
+              className="bg-card/90 backdrop-blur border-primary/20 shadow-lg hover:bg-destructive/10"
+            >
+              <ArrowLeft className="h-6 w-6 text-primary" />
+            </Button>
           </div>
 
           {/* Top Right: Pause Button */}
