@@ -73,14 +73,16 @@ export const useGameLogic = () => {
     if (settings.volume === 0) return;
 
     const soundMap = {
-      correct: '/sounds/correct_jp_v2.wav',
-      wrong: '/sounds/wrong_jp.wav',
-      deal: '/sounds/deal_jp_v2.wav',
+      correct: '', // No sound for correct
+      wrong: '/sounds/soft_error.wav',
+      deal: '/sounds/card_deal.wav',
     };
 
-    const audio = new Audio(soundMap[type]);
-    audio.volume = settings.volume;
-    audio.play().catch(e => console.error("Audio play failed", e));
+    if (soundMap[type]) {
+      const audio = new Audio(soundMap[type]);
+      audio.volume = settings.volume;
+      audio.play().catch(e => console.error("Audio play failed", e));
+    }
   }, [settings.volume]);
 
   const spawnCard = useCallback(() => {
@@ -109,37 +111,49 @@ export const useGameLogic = () => {
 
     // Expert mode logic: Spawn cards independently with random timing
     if (settings.level === 'expert') {
-      // Randomly choose left or right or both (rarely)
-      const positions: ('left' | 'right')[] = [];
-      const rand = Math.random();
+      // Always spawn both cards, but with a slight random delay between them
+      // to simulate "almost simultaneous but slightly off" timing
       
-      if (rand < 0.45) positions.push('left');
-      else if (rand < 0.90) positions.push('right');
-      else {
-        positions.push('left');
-        positions.push('right');
-      }
+      const cardLeft = createCard('left');
+      const cardRight = createCard('right');
+      
+      // Random delay for the second card (0-300ms)
+      const delay = Math.random() * 300;
+      const firstIsLeft = Math.random() > 0.5;
 
-      const newCards = positions.map(pos => createCard(pos));
-      
-      setCards(prev => [...prev, ...newCards]);
-      playSound('deal');
+      const spawnFirst = () => {
+        setCards(prev => [...prev, firstIsLeft ? cardLeft : cardRight]);
+        playSound('deal');
+      };
+
+      const spawnSecond = () => {
+        setCards(prev => [...prev, firstIsLeft ? cardRight : cardLeft]);
+        playSound('deal');
+      };
+
+      spawnFirst();
+      setTimeout(spawnSecond, delay);
 
       // Expert mode: Faster disappearance
       const displayDuration = 1500; 
 
-      setTimeout(() => {
-        setCards(currentCards => {
-          const remainingCards = currentCards.filter(c => !newCards.some(nc => nc.id === c.id));
-          newCards.forEach(nc => {
-            const wasPresent = currentCards.some(c => c.id === nc.id);
-            if (wasPresent && nc.color === 'red') {
+      // Cleanup logic needs to handle both cards
+      const cleanupCard = (card: Card) => {
+        setTimeout(() => {
+          setCards(currentCards => {
+            const remainingCards = currentCards.filter(c => c.id !== card.id);
+            const wasPresent = currentCards.some(c => c.id === card.id);
+            if (wasPresent && card.color === 'red') {
                setStats(prev => ({ ...prev, missedCount: prev.missedCount + 1 }));
             }
+            return remainingCards;
           });
-          return remainingCards;
-        });
-      }, displayDuration);
+        }, displayDuration);
+      };
+
+      cleanupCard(cardLeft);
+      // Second card cleanup is delayed by the same amount as its spawn
+      setTimeout(() => cleanupCard(cardRight), delay);
 
     } else {
       // Standard logic for easy/normal/hard
