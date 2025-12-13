@@ -88,8 +88,8 @@ export const GameMenu: React.FC<GameMenuProps> = ({
             <Slider
               value={[settings.duration]}
               min={30}
-              max={180}
-              step={10}
+              max={300}
+              step={30}
               onValueChange={(val) => onSettingsChange({ ...settings, duration: val[0] })}
               className="py-4"
             />
