@@ -80,7 +80,9 @@ export const useGameLogic = () => {
 
     if (soundMap[type]) {
       const audio = new Audio(soundMap[type]);
-      audio.volume = settings.volume;
+      // Lower volume specifically for card deal sound
+      const volumeMultiplier = type === 'deal' ? 0.4 : 1.0;
+      audio.volume = settings.volume * volumeMultiplier;
       audio.play().catch(e => console.error("Audio play failed", e));
     }
   }, [settings.volume]);
