@@ -15,4 +15,7 @@ const updateSW = registerSW({
   },
 });
 
+// Force title update
+document.title = "Red or Pass";
+
 createRoot(document.getElementById("root")!).render(<App />);
