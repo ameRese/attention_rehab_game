@@ -16,9 +16,9 @@ const plugins = [
     registerType: 'autoUpdate',
     includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg', 'images/*.png', 'sounds/*.wav'],
     manifest: {
-      name: 'Attention Rehab Game',
-      short_name: 'Rehab Game',
-      description: '注意障害のリハビリ用トランプゲーム',
+      name: 'Red or Pass',
+      short_name: 'Red or Pass',
+      description: '連続表示されるトランプから赤いカード（♥♦）のみをタップ。黒（♣♠）は見送る。抑制機能と選択性注意のトレーニング。',
       theme_color: '#f5f0e6',
       background_color: '#f5f0e6',
       display: 'standalone',
