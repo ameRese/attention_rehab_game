@@ -72,7 +72,7 @@ export const GameMenu: React.FC<GameMenuProps> = ({
               </div>
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="expert" id="expert" />
-                <Label htmlFor="expert" className="cursor-pointer text-red-600 font-bold">げきむず</Label>
+                <Label htmlFor="expert" className="cursor-pointer">げきむず</Label>
               </div>
             </RadioGroup>
           </div>

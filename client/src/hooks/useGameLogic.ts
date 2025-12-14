@@ -83,7 +83,7 @@ export const useGameLogic = () => {
     if (soundMap[type]) {
       const audio = new Audio(soundMap[type]);
       // Lower volume specifically for card deal sound
-      const volumeMultiplier = type === 'deal' ? 0.4 : 1.0;
+      const volumeMultiplier = type === 'deal' ? 0.3 : 1.0; // Lowered from 0.4 to 0.3
       audio.volume = settings.volume * volumeMultiplier;
       audio.play().catch(e => console.error("Audio play failed", e));
     }
@@ -345,6 +345,7 @@ export const useGameLogic = () => {
       // Clear all card timeouts
       Object.values(cardTimeoutsRef.current).forEach(({ timeout }) => clearTimeout(timeout));
       cardTimeoutsRef.current = {};
+      setCards([]); // Clear all cards from screen
       setGameState('menu');
     }
   };
