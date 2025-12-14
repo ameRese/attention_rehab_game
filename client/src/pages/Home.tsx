@@ -37,7 +37,7 @@ export default function Home() {
   const APP_VERSION = "1.2.2";
 
   return (
-    <div className="relative w-full h-screen overflow-hidden bg-[#e6dccf] select-none touch-none">
+    <div className={`relative w-full h-screen bg-[#e6dccf] select-none ${gameState === 'playing' ? 'overflow-hidden touch-none' : 'overflow-auto'}`}>
       {/* Background Image */}
       <div 
         className="absolute inset-0 z-0 opacity-80"

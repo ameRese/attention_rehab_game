@@ -23,7 +23,7 @@ export const GameMenu: React.FC<GameMenuProps> = ({
   version,
 }) => {
   return (
-    <div className="flex items-center justify-center min-h-screen p-4 z-50 relative">
+    <div className="flex items-center justify-center min-h-screen p-4 z-50 relative overflow-y-auto">
       <Card className="w-full max-w-md shadow-2xl bg-card/95 backdrop-blur-sm border-primary/20">
         <CardHeader className="text-center space-y-2">
           <CardTitle className="text-3xl md:text-4xl font-bold text-primary font-serif">
