@@ -179,6 +179,7 @@ export const useGameLogic = () => {
   }, [settings.level, playSound]);
 
   const startGame = useCallback(() => {
+    window.scrollTo(0, 0); // Reset scroll position
     setGameState('playing');
     setStats(prev => ({ ...prev, score: 0, correctCount: 0, wrongCount: 0, missedCount: 0 }));
     setCards([]);
@@ -206,10 +207,10 @@ export const useGameLogic = () => {
       
       let nextInterval = 2000;
       if (settings.level === 'easy') {
-        nextInterval = 2000;
+        nextInterval = 1500; // Faster than 2000ms
       } else if (settings.level === 'normal') {
-        // Normal: Randomize interval slightly (1200ms - 1800ms)
-        nextInterval = 1200 + Math.random() * 600;
+        // Normal: Randomize interval slightly (1000ms - 1500ms)
+        nextInterval = 1000 + Math.random() * 500;
       } else if (settings.level === 'hard') {
         nextInterval = 1000;
       } else if (settings.level === 'expert') {
@@ -327,8 +328,8 @@ export const useGameLogic = () => {
       const scheduleNextSpawn = () => {
         if (spawnTimerRef.current) clearTimeout(spawnTimerRef.current);
         let nextInterval = 2000;
-        if (settings.level === 'easy') nextInterval = 2000;
-        else if (settings.level === 'normal') nextInterval = 1200 + Math.random() * 600;
+        if (settings.level === 'easy') nextInterval = 1500;
+        else if (settings.level === 'normal') nextInterval = 1000 + Math.random() * 500;
         else if (settings.level === 'hard') nextInterval = 1000;
         else if (settings.level === 'expert') nextInterval = 800;
 
