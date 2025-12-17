@@ -218,7 +218,9 @@ export const useGameLogic = () => {
       }
 
       spawnTimerRef.current = setTimeout(() => {
-        spawnCard();
+        requestAnimationFrame(() => {
+          spawnCard();
+        });
         scheduleNextSpawn(); // Schedule next spawn recursively
       }, nextInterval);
     };
@@ -334,7 +336,9 @@ export const useGameLogic = () => {
         else if (settings.level === 'expert') nextInterval = 800;
 
         spawnTimerRef.current = setTimeout(() => {
-          spawnCard();
+          requestAnimationFrame(() => {
+            spawnCard();
+          });
           scheduleNextSpawn();
         }, nextInterval);
       };

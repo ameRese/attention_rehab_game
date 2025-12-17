@@ -20,11 +20,11 @@ export const PlayingCard: React.FC<PlayingCardProps> = React.memo(({ card, onCli
 
   return (
      <motion.div
-      initial={{ scale: 1, opacity: 0, y: "-150vh", x: "-50%" }}
+      initial={{ scale: 1, opacity: 0, y: "-60vh", x: "-50%" }}
       animate={{ scale: 1, opacity: 1, y: "-50%", x: "-50%", rotate: card.rotation }}
       exit={{ scale: 0.8, opacity: 0 }}
-      transition={{ type: 'tween', ease: 'easeOut', duration: 0.4 }}
-      className="absolute cursor-pointer touch-none select-none"
+      transition={{ type: 'tween', ease: 'easeOut', duration: 0.3 }}
+      className="absolute cursor-pointer touch-none select-none will-change-transform"
       style={{
         left: `${card.x}%`,
         top: `${card.y}%`,
