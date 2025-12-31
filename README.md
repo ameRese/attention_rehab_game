@@ -40,10 +40,10 @@
 
 ```bash
 # リポジトリのクローン
-git clone https://github.com/ameRese/attention_rehab_game.git
+git clone https://github.com/ameRese/red-or-pass.git
 
 # ディレクトリ移動
-cd attention_rehab_game
+cd red-or-pass
 
 # 依存関係のインストール
 pnpm install
